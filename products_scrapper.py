@@ -33,6 +33,7 @@ class ProductsScrapper:
                     in_stock=prod.in_stock
                 )
                 logging.debug(f"got {product}")
+                return
 
             except GetError as ge:
                 logging.debug(f"error {ge}")

@@ -19,6 +19,7 @@ class Scrapper:
         self._max_attemts = max_attempts
 
     async def search(self, request: str):
+        logging.info(f"ищем {request}")
         url = request
 
         while url is not None:
@@ -48,8 +49,8 @@ class Scrapper:
                     continue
 
                 links, next_page = parse_search_page(page)
-                logging.debug(f"got {len(links)} new links")
-                logging.debug(f"got next page {next_page}")
+                logging.info(f"найдено {len(links)} новых ссылок")
+                logging.debug(f"next page {next_page}")
 
                 for link in links:
                     task = asyncio.create_task(self._prod_scrapper.scrape(link))
@@ -64,3 +65,4 @@ class Scrapper:
         await self._got_all_links.wait()
         logging.debug("all tasks added, waiting...")
         await asyncio.gather(*self._tasks)
+        logging.info("все данные собраны")

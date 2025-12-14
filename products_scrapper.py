@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from exporter import Exporter
 from loader import GetError, Loader
 from product_with_url import ProductWithURL
 from product_parse import ParseError, parse_product
@@ -7,8 +8,9 @@ from test_exporter import TestExporter
 
 
 class ProductsScrapper:
-    def __init__(self, loader: Loader, max_attempts=10):
+    def __init__(self, loader: Loader, exporter: Exporter, max_attempts=10):
         self._loader = loader
+        self._exporter = exporter
         self._max_attempts = max_attempts
 
     async def scrape(self, url: str):
@@ -32,8 +34,7 @@ class ProductsScrapper:
                     producer=prod.producer,
                     in_stock=prod.in_stock
                 )
-                logging.debug(f"got {product}")
-                return
+                return asyncio.create_task(self._exporter.add(product))
 
             except GetError as ge:
                 logging.debug(f"error {ge}")
